@@ -1,6 +1,6 @@
 # E-Paper Demo — Agent Context
 
-**Last updated:** 2026-08-20
+**Last updated:** 2026-08-28
 **Status:** Working on physical hardware, including monochrome LVGL screens and pre-rasterized 90-degree text.
 
 ## Purpose
@@ -158,21 +158,25 @@ default theme colors are not reliable on a 1-bpp display.
 
 `Kconfig` provides static hello, status, pattern, and sideways modes plus a timed
 cycle mode. `prj.conf` currently selects the static sideways screen for hardware
-verification. Keep `src/demos.c` synchronized with the simulator counterpart at
-`iot/lvgl-devenv/apps/epaper/demos.c` when changing shared screen layouts.
+verification. Keep screen layout and behavior synchronized with the simulator
+counterpart at `iot/lvgl-devenv/apps/epaper/demos.c`. The sources are no longer
+byte-for-byte copies: this pinned Zephyr target uses LVGL 8, while the browser
+simulator uses LVGL 9.5, so each side must use its native API and image types.
 
 Do not use `lv_obj_set_style_transform_angle()` for text that must work on this
-monochrome target. LVGL 8's transformed layers behave differently at
-`LV_COLOR_DEPTH=1`: the transformed rectangle can render while a child label or
-its foreground color disappears. The browser simulator uses RGB565 internally
-and does not reproduce that failure.
+monochrome target. This target's LVGL 8 transformed layers behave differently
+at `LV_COLOR_DEPTH=1`: the transformed rectangle can render while a child label
+or its foreground color disappears. The LVGL 9.5 browser simulator uses RGB565
+internally and does not reproduce that failure.
 
 The sideways screen therefore reads Montserrat glyph bitmaps and rasterizes them
 directly into persistent `LV_IMG_CF_INDEXED_1BIT` buffers in their final rotated
 orientation. It uses one black image with white `SIDEWAYS` text and one white
 image with black `NO BOX` text. This requires `CONFIG_LV_USE_IMG=y`. The buffers
 and `lv_img_dsc_t` descriptors must remain alive for as long as their LVGL image
-objects exist; do not make them function-local.
+objects exist; do not make them function-local. The simulator implements the
+same rasterization with LVGL 9's `LV_COLOR_FORMAT_I1`, `lv_image_dsc_t`, and
+`lv_image_*` APIs; do not copy those names into this pinned LVGL 8 target.
 
 The demo calls `lv_refr_now(NULL)` after constructing each screen. This forces
 LVGL to render all tiles immediately; the final tile blocks until the e-paper
