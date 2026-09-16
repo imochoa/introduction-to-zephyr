@@ -1,6 +1,7 @@
 **/build/
 **/.venv/
 **/venv/
+**/secrets.conf
 /zephyr
 /.west
 /modules

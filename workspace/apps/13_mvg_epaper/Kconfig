@@ -1,0 +1,21 @@
+menu "MVG e-paper display"
+
+config MVG_WIFI_SSID
+	string "Wi-Fi SSID"
+	default ""
+	help
+	  Leave empty to display the built-in deterministic departure fixture.
+	  Put credentials in the gitignored secrets.conf file for normal use.
+
+config MVG_WIFI_PASSWORD
+	string "Wi-Fi password"
+	default ""
+
+config MVG_REFRESH_SECONDS
+	int "MVG polling interval (seconds)"
+	range 30 600
+	default 60
+
+endmenu
+
+source "Kconfig.zephyr"
